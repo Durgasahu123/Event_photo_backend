@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(PHOTOGRAPHER)
+
+  events       Event[]
+  devices      Device[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Event {
+  id             String   @id @default(uuid())
+  eventName      String
+  eventToken     String   @unique
+
+  latitude       Float?
+  longitude      Float?
+  radius         Int?
+
+  expiryDate     DateTime?
+
+  photographerId String
+  photographer   User @relation(fields: [photographerId], references: [id])
+
+  createdAt      DateTime @default(now())
+}
+
+model Device {
+  id             String   @id @default(uuid())
+
+  deviceName     String
+  publicKey      String?
+
+  userId         String
+  user           User @relation(fields: [userId], references: [id])
+
+  createdAt      DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  PHOTOGRAPHER
+}
